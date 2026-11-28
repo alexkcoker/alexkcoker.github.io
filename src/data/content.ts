@@ -413,11 +413,14 @@ export const sections: Section[] = [
         dateRange: 'Nov. 2026',
         body: 'Exact-Safe MPPI (with Prof. Leilei Cui) took 2nd Place Best Paper at the 2026 Southwest Robotics Symposium, “Robotics in Extreme Environments,” hosted by Arizona State University. I presented the work in a talk and at a poster session.',
         bodyLink: { text: 'Exact-Safe MPPI', href: '#publications' },
-        // TODO(alex): add the photo of receiving the award as the first slide.
         wideMedia: true,
         media: {
           type: 'slideshow',
           images: [
+            {
+              src: 'assets/images/swrs_accepting_award.jpg',
+              alt: 'Alex Coker on stage at the 2026 Southwest Robotics Symposium, accepting the 2nd Place Best Paper certificate.',
+            },
             {
               src: 'assets/images/swrs_presenting.jpg',
               alt: 'Alex Coker presenting Exact-Safe MPPI on stage at the 2026 Southwest Robotics Symposium, in front of a slide on why classical control barrier functions force a soft-min.',
