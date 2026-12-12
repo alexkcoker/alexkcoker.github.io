@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useIsClient } from '@/lib/useIsClient';
 
 /**
  * Renders "user [at] domain" in the static HTML (so scrapers regexing for a
@@ -16,8 +16,7 @@ export default function ObfuscatedEmail({
   domain: string;
   className?: string;
 }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const ready = useIsClient();
 
   if (!ready) {
     return (

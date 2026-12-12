@@ -1,20 +1,69 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
 import { contact } from '@/data/content';
 import { asset } from '@/lib/asset';
 
-const LINKS = [
+/**
+ * `id` is the home-page section the link scrolls to (and that scroll-spy
+ * watches). `page` makes the link go to a separate route instead; Projects
+ * does both — it opens /projects, but still lights up while the home page's
+ * Projects teaser is on screen.
+ */
+const LINKS: { id: string; label: string; page?: string }[] = [
   { id: 'about', label: 'About' },
+  { id: 'playground', label: 'Try It' },
   { id: 'publications', label: 'Publications' },
   { id: 'research', label: 'Research' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'projects', label: 'Projects', page: '/projects/' },
 ];
+
+/**
+ * On the home page a section link stays a bare `#id` anchor (native smooth
+ * scroll). Anywhere else it has to leave the page, so it becomes `/#id`
+ * prefixed with the basePath via asset(). Cross-page links are plain <a>s,
+ * not next/link: Link's prefetch of the other route's RSC segment 404s in
+ * the static export (see the MoreLink comment in Section.tsx).
+ */
+function NavLink({
+  href,
+  className,
+  onClick,
+  current,
+  children,
+}: {
+  href: string;
+  className: string;
+  onClick?: () => void;
+  current?: boolean;
+  children: ReactNode;
+}) {
+  const props = {
+    className,
+    onClick,
+    'aria-current': current ? ('true' as const) : undefined,
+  };
+  return (
+    <a href={href.startsWith('#') ? href : asset(href)} {...props}>
+      {children}
+    </a>
+  );
+}
 
 /** Sticky top nav with anchor links, a mobile toggle, and scroll-spy highlighting. */
 export default function Nav() {
-  const [active, setActive] = useState<string>('about');
+  const pathname = usePathname() ?? '/';
+  // usePathname excludes the basePath; strip the trailingSlash form too.
+  const route = pathname.replace(/\/+$/, '') || '/';
+  const onHome = route === '/';
+  const [active, setActive] = useState<string>(onHome ? 'about' : '');
   const [open, setOpen] = useState(false);
+
+  const hrefFor = (l: (typeof LINKS)[number]) =>
+    l.page ?? (onHome ? `#${l.id}` : `/#${l.id}`);
+  const isActive = (l: (typeof LINKS)[number]) =>
+    onHome ? active === l.id : !!l.page && route === l.page.replace(/\/+$/, '');
 
   useEffect(() => {
     const sections = LINKS.map((l) => document.getElementById(l.id)).filter(
@@ -37,30 +86,33 @@ export default function Nav() {
 
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [onHome]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-bg/90 backdrop-blur">
       <div className="mx-auto flex max-w-[1100px] items-center justify-between px-6 py-3">
-        <a href="#about" className="text-sm font-semibold text-text-primary">
+        <NavLink
+          href={onHome ? '#about' : '/'}
+          className="text-sm font-semibold text-text-primary"
+        >
           Alex Coker
-        </a>
+        </NavLink>
 
         {/* Desktop links */}
         <nav className="hidden items-center gap-6 text-sm md:flex">
           {LINKS.map((l) => (
-            <a
+            <NavLink
               key={l.id}
-              href={`#${l.id}`}
-              aria-current={active === l.id ? 'true' : undefined}
+              href={hrefFor(l)}
+              current={isActive(l)}
               className={
-                active === l.id
+                isActive(l)
                   ? 'font-medium text-accent'
                   : 'text-text-secondary hover:text-text-primary'
               }
             >
               {l.label}
-            </a>
+            </NavLink>
           ))}
           <a
             href={asset(contact.cvPath)}
@@ -88,19 +140,19 @@ export default function Nav() {
       {open && (
         <nav className="flex flex-col gap-1 border-t border-border px-6 py-3 text-sm md:hidden">
           {LINKS.map((l) => (
-            <a
+            <NavLink
               key={l.id}
-              href={`#${l.id}`}
+              href={hrefFor(l)}
               onClick={() => setOpen(false)}
-              aria-current={active === l.id ? 'true' : undefined}
+              current={isActive(l)}
               className={
-                active === l.id
+                isActive(l)
                   ? 'py-1.5 font-medium text-accent'
                   : 'py-1.5 text-text-secondary'
               }
             >
               {l.label}
-            </a>
+            </NavLink>
           ))}
           <a
             href={asset(contact.cvPath)}

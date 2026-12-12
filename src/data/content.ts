@@ -107,6 +107,12 @@ export interface Section {
   /** Optional lead paragraph shown under the heading, above the cards. */
   intro?: string;
   cards: CardItem[];
+  /**
+   * Teaser pointing at a separate page instead of (or after) the cards. The
+   * titles are derived from the target page's own data, never retyped, so the
+   * home page can list what lives elsewhere without duplicating content.
+   */
+  more?: { href: string; label: string; titles?: string[] };
 }
 
 export const hero = {
@@ -180,6 +186,94 @@ export const updates: {
   // perception update to the CBF filter, starting the Agile-But-Safe Go2
   // port) once you can confirm when they happened.
 ];
+
+/**
+ * Copy for the interactive CBF sandbox (src/components/CbfSandbox.tsx), which
+ * sits between About and Publications on the home page.
+ */
+export const playground = {
+  id: 'playground',
+  heading: 'Try it: CBF Safety Filter',
+  intro:
+    'Drag the goal and watch the robot get there. The blue wash is the safe set at the robot’s current velocity: every spot from which it could still brake before hitting something. It stretches ahead of the robot as it speeds up and shrinks back as it slows. Switch to the penalty approach to see what happens without a filter.',
+  disclaimer:
+    'A simplified 2D double-integrator model that illustrates the idea. It is not the controller running on the Go2.',
+  /** Caption under the composition toggle in the Advanced panel. */
+  compositionCaption:
+    'Soft-min smooths the barriers together but underestimates the true minimum by up to ln(2)/κ when two of them tie, as on the two walls of a gap. On the Narrow gap course that is enough to shut the gap at the default κ. This is the effect studied in my Exact-Safe MPPI paper.',
+};
+
+/**
+ * Independent projects outside the lab. These render in full on /projects
+ * (src/app/projects/page.tsx); the home page shows only a teaser built from
+ * this same object, so each card is defined exactly once.
+ */
+export const otherProjects: Section = {
+  id: 'other-projects',
+  heading: 'Other Projects',
+  intro:
+    'Independent projects outside the lab, spanning reinforcement learning, spacecraft attitude control, and from-scratch hardware control.',
+  cards: [
+    {
+      title: 'Autonomous Drone Search-and-Sample RL Controller',
+      body: 'Trained a PPO policy (Stable-Baselines3, on gym-pybullet-drones) to fly a simulated quadrotor across an unknown planetary-analog patch of terrain, searching for candidate biosignature sites with a continuous "metal detector" style sensor and navigating to collect them under a finite battery and time budget — while learning to recognize and abandon decoy sites that read as promising but are dead ends. Benchmarked against classical lawnmower-sweep, gradient-follower, and random-walk baselines: the trained policy detects more targets per episode than every baseline, and a hybrid controller (RL search, handing off to lawnmower-style homing on detection) collects more of what it finds.',
+      featured: true,
+      repoUrl: 'https://github.com/alexkcoker/rl-drone',
+      media: {
+        type: 'showcase',
+        video: {
+          src: 'assets/videos/rl_drone_hybrid.mp4',
+          poster: 'assets/images/rl_drone_poster.jpg',
+        },
+        videoCaption:
+          'Hybrid policy (RL search + lawnmower-style homing) searching and collecting a biosignature candidate',
+        imagesCaption: 'Evaluation results vs. classical and random baselines',
+        images: [
+          {
+            src: 'assets/images/rl_drone_targets_per_episode.png',
+            alt: 'Bar chart comparing mean targets detected and collected per episode across the RL-trained, lawnmower, hybrid, random-walk, and gradient-follower policies.',
+          },
+          {
+            src: 'assets/images/rl_drone_training_curve.png',
+            alt: 'PPO training curve showing mean evaluation reward climbing past the random-walk and gradient-follower baselines over training.',
+          },
+          {
+            src: 'assets/images/rl_drone_search_efficiency.png',
+            alt: 'Bar chart comparing real-detection search efficiency between the RL policy pre- and post-handoff and the lawnmower sweep.',
+          },
+        ],
+      },
+    },
+    {
+      title: 'Keeping a Small Satellite Pointed at a Moving Target',
+      body: 'A simulation of a shoebox-sized satellite — a 6U CubeSat — that has to keep its instrument aimed at a target while both it and the target are moving. The satellite turns itself using spinning flywheels called reaction wheels, and the question was whether ordinary small-satellite hardware is precise enough to stay on target within a tenth of a degree, about the width of a credit card seen from 50 metres away. Tracking fixed points on the ground across three overhead passes, it held that accuracy with roughly 2.5 times the margin it needed. The harder test was aiming at another satellite instead of the ground — a crossing encounter 96 km away at 6.95 km/s. That is where the hardware ran out of room: the flywheels reached their maximum spin and briefly could not correct any further, and the aim drifted outside the requirement for a moment.',
+      featured: true,
+      media: {
+        type: 'single-video',
+        video: {
+          src: 'assets/videos/satellite_intersat_encounter.mp4',
+          poster: 'assets/images/satellite_intersat_poster.jpg',
+        },
+        caption:
+          'Inter-satellite tracking: the ADCS momentarily exceeds the 0.1° pointing requirement during a 6.95 km/s crossing encounter — the one scenario where the design’s margin runs out.',
+      },
+    },
+    {
+      title: 'Custom Robotic Arm — Learned From Scratch',
+      body: 'An old desktop robotic arm with no surviving vendor SDK, starter code, or instruction manual. Its control scheme, joint mapping, and command interface all had to be learned from scratch by testing and probing the hardware directly. Wired it to a custom driver/controller board and built a control pipeline from nothing to get it moving reliably through a sequence of manipulation motions.',
+      wideMedia: true,
+      media: {
+        type: 'single-video',
+        video: {
+          src: 'assets/videos/robot_arm_demo.mp4',
+          poster: 'assets/images/robot_arm_demo_poster.jpg',
+          aspect: 'aspect-[1290/1080]',
+        },
+        caption: 'The arm running its from-scratch control pipeline.',
+      },
+    },
+  ],
+};
 
 export const sections: Section[] = [
   {
@@ -341,68 +435,16 @@ export const sections: Section[] = [
   {
     id: 'projects',
     heading: 'Projects',
-    intro:
-      'Independent projects outside the lab, spanning reinforcement learning, spacecraft attitude control, and from-scratch hardware control.',
-    cards: [
-      {
-        title: 'Autonomous Drone Search-and-Sample RL Controller',
-        body: 'Trained a PPO policy (Stable-Baselines3, on gym-pybullet-drones) to fly a simulated quadrotor across an unknown planetary-analog patch of terrain, searching for candidate biosignature sites with a continuous "metal detector" style sensor and navigating to collect them under a finite battery and time budget — while learning to recognize and abandon decoy sites that read as promising but are dead ends. Benchmarked against classical lawnmower-sweep, gradient-follower, and random-walk baselines: the trained policy detects more targets per episode than every baseline, and a hybrid controller (RL search, handing off to lawnmower-style homing on detection) collects more of what it finds.',
-        featured: true,
-        repoUrl: 'https://github.com/alexkcoker/rl-drone',
-        media: {
-          type: 'showcase',
-          video: {
-            src: 'assets/videos/rl_drone_hybrid.mp4',
-            poster: 'assets/images/rl_drone_poster.jpg',
-          },
-          videoCaption:
-            'Hybrid policy (RL search + lawnmower-style homing) searching and collecting a biosignature candidate',
-          imagesCaption: 'Evaluation results vs. classical and random baselines',
-          images: [
-            {
-              src: 'assets/images/rl_drone_targets_per_episode.png',
-              alt: 'Bar chart comparing mean targets detected and collected per episode across the RL-trained, lawnmower, hybrid, random-walk, and gradient-follower policies.',
-            },
-            {
-              src: 'assets/images/rl_drone_training_curve.png',
-              alt: 'PPO training curve showing mean evaluation reward climbing past the random-walk and gradient-follower baselines over training.',
-            },
-            {
-              src: 'assets/images/rl_drone_search_efficiency.png',
-              alt: 'Bar chart comparing real-detection search efficiency between the RL policy pre- and post-handoff and the lawnmower sweep.',
-            },
-          ],
-        },
-      },
-      {
-        title: 'Keeping a Small Satellite Pointed at a Moving Target',
-        body: 'A simulation of a shoebox-sized satellite — a 6U CubeSat — that has to keep its instrument aimed at a target while both it and the target are moving. The satellite turns itself using spinning flywheels called reaction wheels, and the question was whether ordinary small-satellite hardware is precise enough to stay on target within a tenth of a degree, about the width of a credit card seen from 50 metres away. Tracking fixed points on the ground across three overhead passes, it held that accuracy with roughly 2.5 times the margin it needed. The harder test was aiming at another satellite instead of the ground — a crossing encounter 96 km away at 6.95 km/s. That is where the hardware ran out of room: the flywheels reached their maximum spin and briefly could not correct any further, and the aim drifted outside the requirement for a moment.',
-        featured: true,
-        media: {
-          type: 'single-video',
-          video: {
-            src: 'assets/videos/satellite_intersat_encounter.mp4',
-            poster: 'assets/images/satellite_intersat_poster.jpg',
-          },
-          caption:
-            'Inter-satellite tracking: the ADCS momentarily exceeds the 0.1° pointing requirement during a 6.95 km/s crossing encounter — the one scenario where the design’s margin runs out.',
-        },
-      },
-      {
-        title: 'Custom Robotic Arm — Learned From Scratch',
-        body: 'An old desktop robotic arm with no surviving vendor SDK, starter code, or instruction manual. Its control scheme, joint mapping, and command interface all had to be learned from scratch by testing and probing the hardware directly. Wired it to a custom driver/controller board and built a control pipeline from nothing to get it moving reliably through a sequence of manipulation motions.',
-        wideMedia: true,
-        media: {
-          type: 'single-video',
-          video: {
-            src: 'assets/videos/robot_arm_demo.mp4',
-            poster: 'assets/images/robot_arm_demo_poster.jpg',
-            aspect: 'aspect-[1290/1080]',
-          },
-          caption: 'The arm running its from-scratch control pipeline.',
-        },
-      },
-    ],
+    intro: otherProjects.intro,
+    // The project cards themselves live on /projects (see `otherProjects`
+    // above); the home page keeps only this short teaser so the research and
+    // the paper stay the focus.
+    cards: [],
+    more: {
+      href: '/projects/',
+      label: 'More projects',
+      titles: otherProjects.cards.flatMap((c) => (c.title ? [c.title] : [])),
+    },
   },
   {
     id: 'awards',
