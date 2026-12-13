@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useIsClient } from '@/lib/useIsClient';
 
 /**
  * Full-screen image overlay. Click the backdrop, press Escape, or hit the
@@ -21,10 +22,9 @@ export default function Lightbox({
   onPrev?: () => void;
   onNext?: () => void;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
 
   useEffect(() => {
-    setMounted(true);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowLeft') onPrev?.();

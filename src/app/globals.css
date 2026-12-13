@@ -16,9 +16,10 @@ body {
 
 /* Anchor-nav targets: offset for the sticky header, smooth-scrolled when motion is OK. */
 #about,
+#playground,
+#publications,
 #research,
-#projects,
-#experience {
+#projects {
   scroll-margin-top: 5rem;
 }
 

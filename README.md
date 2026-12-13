@@ -25,26 +25,50 @@ original design tokens ported into the Tailwind theme.
 .
 ├── public/
 │   ├── .nojekyll                 # disables Jekyll so /_next assets are served
-│   └── assets/images/            # portfolio images (originals)
+│   └── assets/                   # images, videos, CV (served as-is)
+├── scripts/
+│   ├── write-last-updated.mjs    # prebuild: footer "Last updated" date
+│   └── verify-cbf.ts             # CBF sandbox checks (npm run verify:cbf)
 ├── src/
 │   ├── app/
-│   │   ├── globals.css           # base styles + reveal/link animations (ported 1:1)
+│   │   ├── globals.css           # base styles + reveal/link animations
 │   │   ├── layout.tsx            # <html>, Inter font, SEO metadata
-│   │   └── page.tsx              # page composition (hero + sections + philosophy)
+│   │   ├── page.tsx              # home: hero, about, CBF sandbox, sections
+│   │   └── projects/page.tsx     # /projects: "Other Projects" page
 │   ├── components/
 │   │   ├── Card.tsx              # .card / .card-reverse layout + hover
 │   │   ├── CardMediaView.tsx     # picks video / image / slideshow media
+│   │   ├── CbfSandbox.tsx        # interactive CBF safety-filter sandbox (client)
+│   │   ├── cbf/
+│   │   │   ├── controls.tsx      # accessible segmented/slider/button controls
+│   │   │   └── draw.ts           # canvas drawing: map, safe-set overlay, sparkline
+│   │   ├── Nav.tsx               # sticky nav, scroll-spy, cross-page links
 │   │   ├── Reveal.tsx            # IntersectionObserver scroll-reveal (client)
-│   │   ├── Section.tsx           # titled section of stacked cards
+│   │   ├── Section.tsx           # titled section of stacked cards (+ "more" teaser)
 │   │   └── Slideshow.tsx         # prev/next image carousel (client)
 │   ├── data/
 │   │   └── content.ts            # all page content as typed data (single source)
 │   └── lib/
-│       └── asset.ts              # basePath-aware asset URL helper
+│       ├── asset.ts              # basePath-aware asset URL helper
+│       ├── useIsClient.ts        # "mounted" flag via useSyncExternalStore
+│       └── cbf/                  # pure-TS sim + math (no React/DOM)
+│           ├── types.ts          # params, state, world size
+│           ├── barriers.ts       # braking-distance barrier, walls, soft-min
+│           ├── qp.ts             # exact 2D QP (active-set enumeration)
+│           ├── filter.ts         # CBF safety filter + max-brake fallback
+│           ├── nominal.ts        # PD go-to-goal + repulsive penalty
+│           ├── mppi.ts           # lightweight MPPI (CBF-filtered rollouts)
+│           ├── presets.ts        # Open field / Narrow gap / Cluttered
+│           └── sim.ts            # fixed-step simulation, status, editing
+├── eslint.config.mjs             # ESLint flat config (next lint was removed in Next 16)
 ├── next.config.mjs               # static export + GitHub Pages basePath
 ├── tailwind.config.ts            # design tokens (colors, radii, timings, breakpoint)
 └── .github/workflows/deploy.yml  # CI build + deploy to GitHub Pages
 ```
+
+Other scripts: `npm run lint`, `npm run typecheck`, and `npm run verify:cbf`
+(runs `scripts/verify-cbf.ts` directly with Node ≥ 23.6, which strips the
+TypeScript types itself, so no tsx dependency is needed).
 
 ## Design system (ported from the original)
 

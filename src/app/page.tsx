@@ -2,7 +2,9 @@ import Section from '@/components/Section';
 import About from '@/components/About';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import { hero, sections } from '@/data/content';
+import CbfSandbox from '@/components/CbfSandbox';
+import Reveal from '@/components/Reveal';
+import { hero, playground, sections } from '@/data/content';
 
 export default function Home() {
   return (
@@ -20,6 +22,18 @@ export default function Home() {
 
         {/* ================= ABOUT ================= */}
         <About />
+
+        {/* ================= PLAYGROUND ================= */}
+        <section id={playground.id} className="mb-24">
+          <h2 className="mb-3 text-[1.75rem] font-semibold">{playground.heading}</h2>
+          <p className="mb-2 max-w-prose text-text-secondary">{playground.intro}</p>
+          <p className="mb-8 max-w-prose text-sm italic text-text-secondary">
+            {playground.disclaimer}
+          </p>
+          <Reveal>
+            <CbfSandbox />
+          </Reveal>
+        </section>
 
         {/* ================= CONTENT SECTIONS ================= */}
         {sections.map((section) => (
