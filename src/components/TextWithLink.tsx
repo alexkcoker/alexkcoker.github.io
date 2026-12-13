@@ -1,3 +1,5 @@
+import { asset } from '@/lib/asset';
+
 /**
  * Renders a plain string with one phrase inside it turned into a link.
  *
@@ -7,6 +9,7 @@
  * doing the splitting here avoids putting JSX into the content file.
  *
  * Falls back to rendering the text unchanged if the phrase isn't found.
+ * Site-internal hrefs ("/publications/") get the basePath via asset().
  */
 export default function TextWithLink({
   text,
@@ -24,7 +27,7 @@ export default function TextWithLink({
   return (
     <>
       {before}
-      <a href={link.href} className="link">
+      <a href={link.href.startsWith('/') ? asset(link.href) : link.href} className="link">
         {link.text}
       </a>
       {after}

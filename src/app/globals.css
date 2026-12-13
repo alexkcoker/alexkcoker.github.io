@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* =========================
-   Base — ported from the original styles.css
+   Base
 ========================= */
 
 body {
@@ -11,15 +11,13 @@ body {
   background: theme('colors.bg');
   color: theme('colors.text-primary');
   font-family: theme('fontFamily.main');
-  line-height: 1.6;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Anchor-nav targets: offset for the sticky header, smooth-scrolled when motion is OK. */
-#about,
+/* In-page anchor targets (the sandbox): clear the mobile top bar. */
 #playground,
-#publications,
-#research,
-#projects {
+#updates {
   scroll-margin-top: 5rem;
 }
 
@@ -34,15 +32,25 @@ h2,
 h3 {
   margin-top: 0;
   line-height: 1.25;
+  font-family: theme('fontFamily.serif');
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 p {
   color: theme('colors.text-secondary');
-  max-width: 70ch;
+  max-width: 68ch;
+}
+
+/* One consistent, clearly visible focus ring for every interactive element. */
+:focus-visible {
+  outline: 2px solid theme('colors.accent');
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* =========================
-   Animated link underline
+   Links: underline grows in on hover
 ========================= */
 
 .link {
@@ -55,7 +63,7 @@ p {
   content: '';
   position: absolute;
   left: 0;
-  bottom: -3px;
+  bottom: -2px;
   width: 100%;
   height: 1px;
   background: currentColor;
@@ -69,15 +77,15 @@ p {
 }
 
 /* =========================
-   Reveal-on-scroll animation
+   Reveal-on-scroll: a short, quiet fade-and-rise
 ========================= */
 
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(10px);
   transition:
-    opacity 250ms ease-out,
-    transform 250ms ease-out;
+    opacity 300ms ease-out,
+    transform 300ms ease-out;
 }
 
 .reveal.visible {
@@ -91,4 +99,38 @@ p {
     transform: none;
     transition: none;
   }
+}
+
+/* =========================
+   CBF sandbox canvas theme. The canvas can't use Tailwind classes, so
+   src/components/cbf/draw.ts reads these variables at runtime.
+========================= */
+
+:root {
+  --cbf-letterbox: #f2f0ec;
+  --cbf-map: #ffffff;
+  --cbf-grid: rgba(27, 27, 31, 0.06);
+  --cbf-frame: #d9d4cb;
+  --cbf-obstacle: #2a2d34;
+  --cbf-obstacle-edge: #0f1115;
+  --cbf-inflated: rgba(42, 45, 52, 0.4);
+  /* Transparent accent for the safe set, light red for "can't brake in time". */
+  --cbf-safe: rgba(31, 78, 156, 0.13);
+  --cbf-unsafe: rgba(196, 48, 36, 0.2);
+  --cbf-robot: #1f4e9c;
+  --cbf-robot-tick: #ffffff;
+  --cbf-collision: #c43024;
+  --cbf-goal: #1b1b1f;
+  --cbf-goal-dot: #1f4e9c;
+  --cbf-start: #6f6a63;
+  --cbf-trail: rgba(27, 27, 31, 0.3);
+  --cbf-nominal: rgba(87, 83, 78, 0.85);
+  --cbf-filtered: #1f4e9c;
+  --cbf-samples: rgba(27, 27, 31, 0.12);
+  --cbf-plan: #1f4e9c;
+  --cbf-select: #1f4e9c;
+  --cbf-handle-ring: #ffffff;
+  --cbf-spark: #1f4e9c;
+  --cbf-spark-zero: #8a857e;
+  --cbf-spark-negative: #c43024;
 }

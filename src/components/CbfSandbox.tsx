@@ -5,7 +5,17 @@ import { playground } from '@/data/content';
 import { PRESET_IDS, getPreset, type PresetId } from '@/lib/cbf/presets';
 import { Sim, SIM_DT, type Status } from '@/lib/cbf/sim';
 import type { Composition, NominalMode, Params, SafetyMode } from '@/lib/cbf/types';
-import { SafeSetOverlay, computeView, drawScene, drawSparkline, handlePos, screenToWorld, type View } from './cbf/draw';
+import {
+  SafeSetOverlay,
+  computeView,
+  drawScene,
+  drawSparkline,
+  handlePos,
+  readCanvasTheme,
+  screenToWorld,
+  type View,
+} from './cbf/draw';
+import { asset } from '@/lib/asset';
 import { Button, Segmented, Slider } from './cbf/controls';
 
 /**
@@ -70,10 +80,10 @@ const STATUS_TEXT: Record<Status, string> = {
 
 const STATUS_DOT: Record<Status, string> = {
   heading: 'bg-accent',
-  reached: 'bg-emerald-400',
-  stuck: 'bg-yellow-400',
-  fallback: 'bg-yellow-400',
-  collision: 'bg-[#FF6B6B]',
+  reached: 'bg-ok',
+  stuck: 'bg-warn',
+  fallback: 'bg-warn',
+  collision: 'bg-danger',
 };
 
 export default function CbfSandbox() {
@@ -189,6 +199,8 @@ export default function CbfSandbox() {
     if (lowPower) sim.setMppiSamples(128);
 
     const overlay = new SafeSetOverlay();
+    // Canvas colors come from the --cbf-* CSS variables (globals.css).
+    const theme = readCanvasTheme(canvas);
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -234,13 +246,13 @@ export default function CbfSandbox() {
       }
       const view = viewRef.current;
       if (view) {
-        drawScene(ctx, view, sim, overlay, {
+        drawScene(ctx, view, sim, overlay, theme, {
           build: ui.build,
           selected: ui.selected,
           showSamples: ui.showSamples,
         });
       }
-      drawSparkline(sctx, spark.clientWidth, spark.clientHeight, view?.dpr ?? 1, sim);
+      drawSparkline(sctx, spark.clientWidth, spark.clientHeight, view?.dpr ?? 1, sim, theme);
 
       if (now - lastReadout > 100) {
         lastReadout = now;
@@ -542,13 +554,13 @@ export default function CbfSandbox() {
       : 'The goal pull and the obstacle penalty cancel out (a local minimum).';
 
   return (
-    <div className="rounded border border-border bg-surface">
+    <div className="rounded border border-border bg-paper">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* ================= MAP + READOUTS ================= */}
         <div className="flex min-w-0 flex-col gap-4 p-4 md:p-5">
           <div
             ref={wrapRef}
-            className="relative aspect-[3/4] min-h-[320px] w-full overflow-hidden rounded-sm border border-border bg-bg md:aspect-[3/2]"
+            className="relative aspect-[3/4] min-h-[320px] w-full overflow-hidden rounded-sm border border-border bg-surface md:aspect-[3/2]"
           >
             <canvas
               ref={canvasRef}
@@ -570,18 +582,18 @@ export default function CbfSandbox() {
             </p>
             {/* Overlaid labels: mode on the left, fallback badge on the right. */}
             <div className="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-1.5 text-[11px] font-medium">
-              <span className="rounded-full border border-border bg-bg/80 px-2 py-0.5 text-text-primary">
+              <span className="rounded-full border border-border bg-paper/90 px-2 py-0.5 text-text-primary">
                 {safety === 'cbf' ? 'CBF filter' : 'Penalty only'} ·{' '}
                 {nominal === 'pd' ? 'Go-to-goal' : 'MPPI'}
               </span>
               {build && (
-                <span className="rounded-full border border-accent bg-bg/80 px-2 py-0.5 text-accent">
+                <span className="rounded-full border border-accent bg-paper/90 px-2 py-0.5 text-accent">
                   Building (paused)
                 </span>
               )}
             </div>
             {readout.status === 'fallback' && (
-              <span className="pointer-events-none absolute right-2 top-2 rounded-full border border-yellow-400 bg-bg/80 px-2 py-0.5 text-[11px] font-medium text-yellow-300">
+              <span className="pointer-events-none absolute right-2 top-2 rounded-full border border-warn bg-paper/90 px-2 py-0.5 text-[11px] font-medium text-warn">
                 fallback: max brake
               </span>
             )}
@@ -589,11 +601,11 @@ export default function CbfSandbox() {
 
           {/* Readouts */}
           <div className="grid grid-cols-2 gap-3 text-sm md:grid-cols-[minmax(0,2fr)_1fr_1fr]">
-            <div className="col-span-2 flex items-center gap-3 rounded-sm border border-border bg-bg/40 px-3 py-2 md:col-span-1">
+            <div className="col-span-2 flex items-center gap-3 rounded-sm border border-border bg-bg px-3 py-2 md:col-span-1">
               <div className="w-[4.5rem] shrink-0">
                 <div className="text-xs text-text-secondary">min h(t)</div>
                 <div
-                  className={`font-mono text-lg tabular-nums ${readout.hMin < 0 ? 'text-[#FF6B6B]' : 'text-text-primary'}`}
+                  className={`font-mono text-lg tabular-nums ${readout.hMin < 0 ? 'text-danger' : 'text-text-primary'}`}
                   aria-live="off"
                 >
                   {hText}
@@ -606,19 +618,19 @@ export default function CbfSandbox() {
                 role="img"
               />
             </div>
-            <div className="rounded-sm border border-border bg-bg/40 px-3 py-2">
+            <div className="rounded-sm border border-border bg-bg px-3 py-2">
               <div className="text-xs text-text-secondary">Speed</div>
               <div className="font-mono text-lg tabular-nums text-text-primary">
                 {readout.speed.toFixed(2)}
                 <span className="ml-1 text-xs text-text-secondary">m/s</span>
               </div>
             </div>
-            <div className="rounded-sm border border-border bg-bg/40 px-3 py-2">
+            <div className="rounded-sm border border-border bg-bg px-3 py-2">
               <div className="text-xs text-text-secondary">
                 {safety === 'penalty' ? 'Collisions' : 'Fallback steps'}
               </div>
               <div
-                className={`font-mono text-lg tabular-nums ${safety === 'penalty' && readout.contacts > 0 ? 'text-[#FF6B6B]' : 'text-text-primary'}`}
+                className={`font-mono text-lg tabular-nums ${safety === 'penalty' && readout.contacts > 0 ? 'text-danger' : 'text-text-primary'}`}
               >
                 {safety === 'penalty' ? readout.contacts : readout.fallbackSteps}
               </div>
@@ -650,10 +662,10 @@ export default function CbfSandbox() {
           {/* Legend */}
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary">
             <li className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-[3px] bg-accent/40" aria-hidden /> safe set at current velocity
+              <span className="h-2.5 w-2.5 rounded-[3px] border border-accent/30 bg-accent/20" aria-hidden /> safe set at current velocity
             </li>
             <li className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-[3px] bg-[#FF6B6B]/40" aria-hidden /> can’t brake in time
+              <span className="h-2.5 w-2.5 rounded-[3px] border border-danger/30 bg-danger/20" aria-hidden /> can’t brake in time
             </li>
             <li className="flex items-center gap-1.5">
               <span className="h-0.5 w-3 bg-text-secondary" aria-hidden /> nominal u
@@ -691,6 +703,7 @@ export default function CbfSandbox() {
               { value: 'penalty', label: 'Penalty only' },
             ]}
           />
+          <p className="-mt-3 text-xs text-text-faint">{playground.safetyCaption}</p>
           <Segmented
             legend="Nominal controller"
             value={nominal}
@@ -700,6 +713,9 @@ export default function CbfSandbox() {
               { value: 'mppi', label: 'MPPI' },
             ]}
           />
+          {nominal === 'mppi' && safety === 'cbf' && (
+            <p className="-mt-3 text-xs text-text-faint">{playground.nominalCaption}</p>
+          )}
 
           {safety === 'cbf' ? (
             <Slider
@@ -746,7 +762,7 @@ export default function CbfSandbox() {
               {build ? 'Done building' : 'Build your own'}
             </Button>
             {build && (
-              <div className="flex flex-col gap-3 rounded-sm border border-border bg-bg/40 p-3">
+              <div className="flex flex-col gap-3 rounded-sm border border-border bg-bg p-3">
                 <Slider
                   label="Selected radius"
                   value={selRadius ?? 0.5}
@@ -799,7 +815,7 @@ export default function CbfSandbox() {
               />
               <p className="text-xs text-text-secondary">
                 {playground.compositionCaption}{' '}
-                <a href="#publications" className="link">
+                <a href={asset('/publications/')} className="link">
                   See the paper
                 </a>
                 .

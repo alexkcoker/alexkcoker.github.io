@@ -77,19 +77,19 @@ export default function SyncedVideos({
         <button
           type="button"
           onClick={toggle}
-          className="rounded-sm border border-border bg-surface px-3 py-1.5 text-sm text-text-primary transition-colors duration-fast ease hover:border-accent"
+          className="rounded-sm border border-border bg-paper px-3 py-1.5 text-sm text-text-primary transition-colors duration-fast ease hover:border-accent hover:text-accent"
         >
           {playing ? '❚❚ Pause both' : '▶ Play both'}
         </button>
         <button
           type="button"
           onClick={replay}
-          className="rounded-sm border border-border bg-surface px-3 py-1.5 text-sm text-text-secondary transition-colors duration-fast ease hover:border-accent"
+          className="rounded-sm border border-border bg-paper px-3 py-1.5 text-sm text-text-secondary transition-colors duration-fast ease hover:border-accent hover:text-accent"
         >
           ↺ Replay
         </button>
         {caption && (
-          <span className="text-sm text-text-secondary">{caption}</span>
+          <span className="text-sm text-text-faint">{caption}</span>
         )}
       </div>
     </div>

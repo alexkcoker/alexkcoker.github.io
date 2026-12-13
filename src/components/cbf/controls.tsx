@@ -34,7 +34,7 @@ export function Segmented<T extends string>({
               onChange={() => onChange(o.value)}
               className="peer sr-only"
             />
-            <span className="block cursor-pointer select-none rounded-[6px] px-2 py-1.5 text-center text-sm text-text-secondary transition-colors duration-fast peer-checked:bg-surface peer-checked:font-medium peer-checked:text-text-primary peer-checked:shadow-[inset_0_0_0_1px_#6EA8FF] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent hover:text-text-primary">
+            <span className="block cursor-pointer select-none rounded-[6px] px-2 py-1.5 text-center text-sm text-text-secondary transition-colors duration-fast peer-checked:bg-paper peer-checked:font-medium peer-checked:text-accent peer-checked:shadow-[inset_0_0_0_1px_#1F4E9C] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent hover:text-text-primary">
               {o.label}
             </span>
           </label>
@@ -113,11 +113,11 @@ export function Button({
 }) {
   const tone =
     variant === 'primary'
-      ? 'border-accent bg-accent/15 text-text-primary hover:bg-accent/25'
+      ? 'border-accent bg-accent text-paper hover:opacity-90'
       : variant === 'danger'
-        ? 'border-border text-text-secondary hover:border-[#FF6B6B] hover:text-[#FF6B6B]'
+        ? 'border-border text-text-secondary hover:border-danger hover:text-danger'
         : pressed
-          ? 'border-accent bg-accent/10 text-text-primary'
+          ? 'border-accent bg-accent-soft text-accent'
           : 'border-border text-text-secondary hover:border-accent hover:text-text-primary';
   return (
     <button
