@@ -163,8 +163,8 @@ These reflect the state of the **live source site** and are reproduced faithfull
   drop the real files into `public/assets/images/` to fill them in.
 - **Available images** (`greengro.jpg`, `hack.jpg`, `design2_punks.jpg`,
   `gearmasters.webp`) were downloaded from the live site and included as-is.
-- **Content TODOs.** `callout` (Home banner, `enabled: false`) and `contact.openTo`
-  in `content.ts` are empty placeholders until their text is decided.
+- **Home callout and Contact "open to" line** are driven by `callout` and
+  `contact.openTo` in `content.ts`; set `enabled: false` / an empty string to hide them.
 - **Text-only card quirk preserved.** The "Wrestling Accomplishments" card has no media,
   so it occupies only the narrow media column in the original grid — reproduced as-is.
 

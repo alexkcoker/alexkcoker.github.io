@@ -138,27 +138,27 @@ export const contact = {
   linkedin: 'https://linkedin.com/in/alexkcoker',
   // TODO(alex): add an ORCID iD here once you have one.
   cvPath: 'assets/cv/alex-coker-cv.pdf',
-  /**
-   * One line on /contact about what you're open to (PhD positions,
-   * internships, collaborations...). Left empty, so the line isn't shown.
-   * TODO(alex): fill this in; it isn't something to guess.
-   */
-  openTo: '',
+  /** One line on /contact about what you're open to. Empty hides it. */
+  openTo:
+    'Open to PhD positions for Fall 2027, summer 2027 research internships in safe learning-based control and legged robots, and robotics and controls engineering roles.',
 };
 
 /**
- * Highlighted box on the home page, under the bio.
- * TODO(alex): decide what this says (e.g. whether you're seeking PhD
- * positions or internships, and for when), then set `enabled: true`.
- * It stays off until then so the site never announces plans you haven't made.
+ * Highlighted box on the home page, under the bio. `enabled: false` hides it.
+ * A button is either a link (`href`, site paths are basePath-prefixed) or
+ * `email: true`, which renders the obfuscated mailto link.
  */
 export const callout: {
   enabled: boolean;
   text: string;
-  button?: { label: string; href: string };
+  buttons?: ({ label: string; href: string } | { label: string; email: true })[];
 } = {
-  enabled: false,
-  text: '',
+  enabled: true,
+  text: 'I’m applying to PhD programs in robotics and controls for Fall 2027, and I’m also seeking summer 2027 research internships.',
+  buttons: [
+    { label: 'Download CV', href: '/' + contact.cvPath },
+    { label: 'Email me', email: true },
+  ],
 };
 
 /**
@@ -174,6 +174,11 @@ export const updates: {
   /** Turns one phrase inside `text` into a link (see TextWithLink). */
   inlineLink?: { text: string; href: string };
 }[] = [
+  {
+    date: 'Nov. 2026',
+    text: 'Won 2nd Place Best Paper at the 2026 Southwest Robotics Symposium (ASU) for Exact-Safe MPPI, presented as a talk and a poster.',
+    inlineLink: { text: 'Exact-Safe MPPI', href: '/publications/' },
+  },
   {
     date: 'Oct. 2026',
     text: 'Submitted my first paper, Exact-Safe MPPI, to ACC 2027 (with Prof. Leilei Cui).',
@@ -213,9 +218,9 @@ export const playground = {
   /** Caption under the composition toggle in the Advanced panel. */
   compositionCaption:
     'Soft-min smooths the barriers together but underestimates the true minimum by up to ln(2)/κ when two of them tie, as on the two walls of a gap. On the Narrow gap course that is enough to shut the gap at the default κ. This is the effect studied in my Exact-Safe MPPI paper.',
-  /** Under the Safety toggle. Checked in sim: PD + penalty clips obstacles; MPPI + penalty didn't, even at v_max 3.5 on tight courses. */
+  /** Under the Safety toggle. Checked in sim: PD + low-weight penalty clips obstacles; MPPI + penalty didn't, even at v_max 3.5 on tight courses. */
   safetyCaption:
-    'A well-tuned penalty often works (with MPPI it usually does here); a CBF guarantees safety at any speed and on any course. Go-to-goal with a penalty is where it visibly clips.',
+    'With go-to-goal, a low penalty weight clips obstacles; with MPPI, a tuned penalty avoids them here. The difference: a CBF guarantees safety, while a penalty only discourages collisions.',
   /** Under the Nominal controller toggle. */
   nominalCaption:
     'With the CBF on, MPPI is filtered twice: every sampled rollout runs through the filter while planning, and the chosen command is filtered again before it is applied.',
@@ -236,7 +241,7 @@ export interface Publication {
   /** arXiv identifier, e.g. "2610.07369". Drives the @misc BibTeX entry. */
   arxiv?: string;
   links: { label: string; href: string }[];
-  /** Poster thumbnail (and optional PDF). None exists yet, so it's unset. */
+  /** Poster thumbnail (opens full-size in the lightbox) and optional PDF. */
   poster?: { image: string; alt: string; pdf?: string };
 }
 
@@ -245,7 +250,8 @@ export const publications: Publication[] = [
   {
     title: 'Exact-Safe MPPI: Safety-Aware Sampling with Nonsmooth Control Barrier Functions',
     authors: [{ name: 'Alexander Coker', self: true }, { name: 'Leilei Cui' }],
-    venue: 'Submitted to the 2027 American Control Conference (ACC) · under review',
+    venue:
+      'Submitted to the 2027 American Control Conference (ACC) · under review. Presented at the 2026 Southwest Robotics Symposium (SWRS) — 2nd Place Best Paper.',
     // The preprint was posted to arXiv on 2026-10-05; the ACC submission
     // itself remains under review.
     year: 2026,
@@ -256,6 +262,12 @@ export const publications: Publication[] = [
       { label: 'arXiv:2610.07369', href: 'https://arxiv.org/abs/2610.07369' },
       { label: 'Videos', href: 'https://github.com/lc-lab25/Exact-Safe-MPPI' },
     ],
+    // The 48×36 in poster presented at SWRS 2026.
+    poster: {
+      image: 'assets/images/exact_safe_mppi_poster.jpg',
+      alt: 'Exact-Safe MPPI conference poster: the problem with soft-min barrier composition, the exact-minimum safety filter pipeline, and simulation and quadruped hardware results through a narrow gap.',
+      pdf: 'assets/papers/exact-safe-mppi-poster.pdf',
+    },
   },
 ];
 
@@ -453,6 +465,30 @@ export const awards: Section = {
   id: 'awards',
   heading: 'Awards & Accomplishments',
   cards: [
+    {
+      title: 'Southwest Robotics Symposium 2026 — 2nd Place Best Paper',
+      dateRange: 'Nov. 2026',
+      body: 'Exact-Safe MPPI (with Prof. Leilei Cui) took 2nd Place Best Paper at the 2026 Southwest Robotics Symposium, “Robotics in Extreme Environments,” hosted by Arizona State University. I presented the work in a talk and at a poster session.',
+      bodyLink: { text: 'Exact-Safe MPPI', href: '/publications/' },
+      wideMedia: true,
+      media: {
+        type: 'slideshow',
+        images: [
+          {
+            src: 'assets/images/swrs_accepting_award.jpg',
+            alt: 'Alex Coker on stage at the 2026 Southwest Robotics Symposium, accepting the 2nd Place Best Paper certificate.',
+          },
+          {
+            src: 'assets/images/swrs_presenting.jpg',
+            alt: 'Alex Coker presenting Exact-Safe MPPI on stage at the 2026 Southwest Robotics Symposium, in front of a slide on why classical control barrier functions force a soft-min.',
+          },
+          {
+            src: 'assets/images/swrs_best_paper_certificate.jpg',
+            alt: 'Southwest Robotics Symposium 2026 certificate awarding 2nd Place Best Paper to Alexander Coker and Leilei Cui for Exact-Safe MPPI.',
+          },
+        ],
+      },
+    },
     {
       title: 'UNM Pitch Contest — Arid Sustainability Award',
       body: 'Pitched a technology commercialization concept for sustainability in arid environments to a judging panel, and won the Arid Sustainability Award. The result turned as much on the delivery as on the idea: framing a technical concept for an audience that did not share my background, making the case for its feasibility and real-world impact in the time allowed, and defending it under questioning.',

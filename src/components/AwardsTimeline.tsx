@@ -4,6 +4,7 @@ import { PageHeader } from './Section';
 import LightboxImage from './LightboxImage';
 import Reveal from './Reveal';
 import Slideshow from './Slideshow';
+import TextWithLink from './TextWithLink';
 
 /**
  * Compact vertical timeline for /awards. Entries are mostly text with one
@@ -25,7 +26,11 @@ export default function AwardsTimeline({ section }: { section: SectionData }) {
                     <p className="font-mono text-xs uppercase tracking-wide text-text-faint">{c.dateRange}</p>
                   )}
                   <h2 className="text-[1.25rem]">{c.title}</h2>
-                  {c.body && <p className="mt-2">{c.body}</p>}
+                  {c.body && (
+                    <p className="mt-2">
+                      <TextWithLink text={c.body} link={c.bodyLink} />
+                    </p>
+                  )}
                 </div>
                 {c.media?.type === 'image' && (
                   <LightboxImage

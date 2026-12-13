@@ -2,6 +2,7 @@ import type { Publication } from '@/data/content';
 import { asset } from '@/lib/asset';
 import { toBibtex } from '@/lib/bibtex';
 import Reveal from '../Reveal';
+import LightboxImage from '../LightboxImage';
 import CopyButton from './CopyButton';
 
 /** Publications grouped under year headings, newest year first. */
@@ -34,12 +35,13 @@ export default function PublicationList({ items }: { items: Publication[] }) {
 function PublicationEntry({ p }: { p: Publication }) {
   const bib = toBibtex(p);
   return (
-    <article className={`grid gap-6 ${p.poster ? 'md:grid-cols-[160px_1fr]' : ''}`}>
+    <article className={`grid gap-6 ${p.poster ? 'lg:grid-cols-[220px_1fr]' : ''}`}>
       {p.poster && (
-        <a href={asset(p.poster.pdf ?? p.poster.image)} target="_blank" rel="noopener noreferrer" className="block">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset(p.poster.image)} alt={p.poster.alt} loading="lazy" className="w-full rounded-sm border border-border" />
-        </a>
+        <LightboxImage
+          src={asset(p.poster.image)}
+          alt={p.poster.alt}
+          className="w-full max-w-[420px] rounded-sm border border-border lg:max-w-none"
+        />
       )}
       <div className="min-w-0">
         <h3 className="text-[1.25rem] leading-snug">{p.title}</h3>
@@ -61,7 +63,7 @@ function PublicationEntry({ p }: { p: Publication }) {
           ))}
           {p.poster?.pdf && (
             <a href={asset(p.poster.pdf)} target="_blank" rel="noopener noreferrer" className="link font-medium">
-              Poster
+              Poster (PDF)
             </a>
           )}
         </div>
