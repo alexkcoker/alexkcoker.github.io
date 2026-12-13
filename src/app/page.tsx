@@ -1,47 +1,34 @@
-import Section from '@/components/Section';
-import About from '@/components/About';
-import Nav from '@/components/Nav';
-import Footer from '@/components/Footer';
 import CbfSandbox from '@/components/CbfSandbox';
-import Reveal from '@/components/Reveal';
-import { hero, playground, sections } from '@/data/content';
+import Callout from '@/components/home/Callout';
+import HashRedirect from '@/components/home/HashRedirect';
+import Updates from '@/components/home/Updates';
+import { about, hero, playground } from '@/data/content';
 
+/**
+ * Home: bio, optional callout, recent updates, then the CBF sandbox. Every
+ * other section has its own page; HashRedirect forwards old /#section links.
+ */
 export default function Home() {
   return (
     <>
-      <Nav />
+      <HashRedirect />
+      {/* The visible name is in the sidebar / top bar; this keeps one h1 per page. */}
+      <h1 className="sr-only">{hero.name}</h1>
 
-      <main className="mx-auto max-w-[1100px] px-6 py-20">
-        {/* ================= HERO ================= */}
-        <section className="mb-16">
-          <h1 className="mb-3 text-[2rem] font-bold md:text-[2.5rem]">
-            {hero.name}
-          </h1>
-          <p className="max-w-prose text-text-secondary">{hero.tagline}</p>
-        </section>
+      <div className="flex flex-col gap-10">
+        <p className="text-[1.08rem] leading-relaxed text-text-primary">{about.bio}</p>
+        <Callout />
+        <Updates />
+      </div>
 
-        {/* ================= ABOUT ================= */}
-        <About />
-
-        {/* ================= PLAYGROUND ================= */}
-        <section id={playground.id} className="mb-24">
-          <h2 className="mb-3 text-[1.75rem] font-semibold">{playground.heading}</h2>
-          <p className="mb-2 max-w-prose text-text-secondary">{playground.intro}</p>
-          <p className="mb-8 max-w-prose text-sm italic text-text-secondary">
-            {playground.disclaimer}
-          </p>
-          <Reveal>
-            <CbfSandbox />
-          </Reveal>
-        </section>
-
-        {/* ================= CONTENT SECTIONS ================= */}
-        {sections.map((section) => (
-          <Section key={section.id} section={section} />
-        ))}
-      </main>
-
-      <Footer />
+      <section id={playground.id} aria-labelledby="playground-heading" className="mt-14">
+        <h2 id="playground-heading" className="text-[1.6rem]">
+          {playground.heading}
+        </h2>
+        <p className="mt-2">{playground.intro}</p>
+        <p className="mb-6 mt-2 text-sm italic text-text-faint">{playground.disclaimer}</p>
+        <CbfSandbox />
+      </section>
     </>
   );
 }

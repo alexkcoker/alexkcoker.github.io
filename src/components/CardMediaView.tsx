@@ -37,7 +37,7 @@ export default function CardMediaView({
           aspectClassName={media.video.aspect}
         />
         {media.caption && (
-          <p className="mt-1.5 text-sm text-text-secondary">{media.caption}</p>
+          <p className="mt-1.5 text-sm text-text-faint">{media.caption}</p>
         )}
       </div>
     );
@@ -56,7 +56,7 @@ export default function CardMediaView({
       <div className={`card-media flex flex-col gap-10 ${className}`}>
         {media.segments.map((seg) => (
           <div key={seg.heading}>
-            <h4 className="border-l-2 border-accent pl-3 text-base font-semibold text-text-primary">
+            <h4 className="font-serif text-[1.1rem] font-semibold text-text-primary">
               {seg.heading}
             </h4>
             {seg.body && (
@@ -82,7 +82,7 @@ export default function CardMediaView({
                       aspectClassName={seg.video.aspect}
                     />
                     {seg.video.caption && (
-                      <figcaption className="mt-1.5 text-sm text-text-secondary">
+                      <figcaption className="mt-1.5 text-sm text-text-faint">
                         {seg.video.caption}
                       </figcaption>
                     )}
@@ -95,10 +95,10 @@ export default function CardMediaView({
                       src={asset(seg.image.src)}
                       alt={seg.image.alt}
                       loading="lazy"
-                      className="w-full rounded-sm"
+                      className="w-full rounded-sm border border-border"
                     />
                     {seg.image.caption && (
-                      <figcaption className="mt-1.5 text-sm text-text-secondary">
+                      <figcaption className="mt-1.5 text-sm text-text-faint">
                         {seg.image.caption}
                       </figcaption>
                     )}
@@ -116,7 +116,7 @@ export default function CardMediaView({
     return (
       <div className={`card-media ${className}`}>
         {media.placeholder && (
-          <div className="mb-4 flex aspect-video w-full items-center justify-center rounded-sm border border-dashed border-border bg-black/20 px-6 text-center text-sm text-text-secondary">
+          <div className="mb-4 flex aspect-video w-full items-center justify-center rounded-sm border border-dashed border-border bg-surface px-6 text-center text-sm text-text-faint">
             {media.placeholder}
           </div>
         )}
@@ -129,7 +129,7 @@ export default function CardMediaView({
                 aspectClassName={media.video.aspect}
               />
               {media.videoCaption && (
-                <p className="mt-1.5 text-sm text-text-secondary">
+                <p className="mt-1.5 text-sm text-text-faint">
                   {media.videoCaption}
                 </p>
               )}
@@ -138,7 +138,7 @@ export default function CardMediaView({
           <div>
             <Slideshow images={media.images} />
             {media.imagesCaption && (
-              <p className="mt-1.5 text-sm text-text-secondary">
+              <p className="mt-1.5 text-sm text-text-faint">
                 {media.imagesCaption}
               </p>
             )}

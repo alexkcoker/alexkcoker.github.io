@@ -10,14 +10,16 @@ layout, responsiveness, and interactive behavior.
 
 ## Overview
 
-The original is a single-page, dark-themed personal portfolio for a physics student
-and robotics-focused engineer. It presents a hero, then five sections — **Projects,
-Research, Awards & Accomplishments, Outreach, Philosophy** — using a reusable card
-component with hover lift, scroll-reveal animations, embedded videos, and an image
-slideshow.
+A light, minimal academic homepage with a fixed left sidebar (headshot, name, icon
+links, page tabs) on desktop and a top bar + slide-down menu on phones (≤ 768px).
+Each section is its own route: **Home** (bio, optional callout, recent updates, CBF
+sandbox), **Research**, **Publications** (grouped by year, with BibTeX), **Projects**,
+**Awards**, **Outreach**, and **Contact**. Old single-page hash links
+(`/#research`, …) redirect to the matching page.
 
-This recreation reproduces all of that with reusable, typed React components and the
-original design tokens ported into the Tailwind theme.
+All internal links are plain `<a href={asset(...)}>` rather than `next/link`: in this
+static export, Link's prefetch requests a `__PAGE__.txt` path the build doesn't
+write, which 404s.
 
 ## Project structure
 
@@ -31,25 +33,39 @@ original design tokens ported into the Tailwind theme.
 │   └── verify-cbf.ts             # CBF sandbox checks (npm run verify:cbf)
 ├── src/
 │   ├── app/
-│   │   ├── globals.css           # base styles + reveal/link animations
-│   │   ├── layout.tsx            # <html>, Inter font, SEO metadata
-│   │   ├── page.tsx              # home: hero, about, CBF sandbox, sections
-│   │   └── projects/page.tsx     # /projects: "Other Projects" page
+│   │   ├── globals.css           # base styles, focus ring, animations, --cbf-* canvas colors
+│   │   ├── layout.tsx            # <html>, fonts, sidebar shell, default SEO metadata
+│   │   ├── page.tsx              # /: bio, callout, recent updates, CBF sandbox
+│   │   ├── research/page.tsx     # /research
+│   │   ├── publications/page.tsx # /publications (year groups, BibTeX)
+│   │   ├── projects/page.tsx     # /projects
+│   │   ├── awards/page.tsx       # /awards (timeline)
+│   │   ├── outreach/page.tsx     # /outreach
+│   │   └── contact/page.tsx      # /contact
 │   ├── components/
-│   │   ├── Card.tsx              # .card / .card-reverse layout + hover
+│   │   ├── SiteNav.tsx           # desktop sidebar + mobile top bar/menu (client)
+│   │   ├── Icons.tsx             # inline SVG icons (mail, GitHub, LinkedIn, CV)
+│   │   ├── Footer.tsx            # "Last updated" footer
+│   │   ├── Card.tsx              # text + media entry layout
 │   │   ├── CardMediaView.tsx     # picks video / image / slideshow media
+│   │   ├── AwardsTimeline.tsx    # compact awards timeline
+│   │   ├── ObfuscatedEmail.tsx   # email assembled only after hydration
+│   │   ├── home/                 # Updates, Callout, HashRedirect (legacy #hash links)
+│   │   ├── pubs/                 # PublicationList, CopyButton
 │   │   ├── CbfSandbox.tsx        # interactive CBF safety-filter sandbox (client)
 │   │   ├── cbf/
 │   │   │   ├── controls.tsx      # accessible segmented/slider/button controls
-│   │   │   └── draw.ts           # canvas drawing: map, safe-set overlay, sparkline
-│   │   ├── Nav.tsx               # sticky nav, scroll-spy, cross-page links
+│   │   │   └── draw.ts           # canvas drawing; colors read from --cbf-* variables
 │   │   ├── Reveal.tsx            # IntersectionObserver scroll-reveal (client)
-│   │   ├── Section.tsx           # titled section of stacked cards (+ "more" teaser)
+│   │   ├── Section.tsx           # page header + divided list of entries
 │   │   └── Slideshow.tsx         # prev/next image carousel (client)
 │   ├── data/
 │   │   └── content.ts            # all page content as typed data (single source)
 │   └── lib/
-│       ├── asset.ts              # basePath-aware asset URL helper
+│       ├── asset.ts              # basePath-aware URL helper (use for every internal href)
+│       ├── site.ts               # nav tabs, active-route matching, legacy hash map
+│       ├── metadata.ts           # per-page title/description/OG helper
+│       ├── bibtex.ts             # builds @misc BibTeX from a publication entry
 │       ├── useIsClient.ts        # "mounted" flag via useSyncExternalStore
 │       └── cbf/                  # pure-TS sim + math (no React/DOM)
 │           ├── types.ts          # params, state, world size
@@ -70,23 +86,31 @@ Other scripts: `npm run lint`, `npm run typecheck`, and `npm run verify:cbf`
 (runs `scripts/verify-cbf.ts` directly with Node ≥ 23.6, which strips the
 TypeScript types itself, so no tsx dependency is needed).
 
-## Design system (ported from the original)
+## Design system
 
-| Token            | Value      |
-| ---------------- | ---------- |
-| Background       | `#0F1115`  |
-| Surface (cards)  | `#151922`  |
-| Border           | `#23283A`  |
-| Text primary     | `#EDEFF3`  |
-| Text secondary   | `#A6ADBB`  |
-| Accent           | `#6EA8FF`  |
-| Font             | Inter (400/500/600/700) |
-| Radius           | 12px / 8px |
-| Mobile breakpoint| ≤ 700px    |
+Light palette, defined in `tailwind.config.ts`. Contrast ratios are measured on the
+page background `#FAF9F7`; every text token passes WCAG AA (≥ 4.5:1) on `bg`,
+`paper`, and `surface`.
 
-Interactions reproduced: card hover lift + border highlight + image zoom, animated
-link underline, scroll-reveal fade/rise (threshold 0.15, fires once), and the
-prev/next image slideshow with wrap-around.
+| Token            | Value      | Use / contrast on bg |
+| ---------------- | ---------- | -------------------- |
+| `bg`             | `#FAF9F7`  | page background |
+| `paper`          | `#FFFFFF`  | panels, buttons |
+| `surface`        | `#F2F0EC`  | subtle fills (sandbox map box) |
+| `border`         | `#E3DFD8`  | hairlines, dividers |
+| `text-primary`   | `#1B1B1F`  | body, headings — 16.3:1 |
+| `text-secondary` | `#57534E`  | supporting text — 7.3:1 |
+| `text-faint`     | `#6F6A63`  | dates, captions — 5.1:1 |
+| `accent`         | `#1F4E9C`  | links, active tab, focus ring — 7.6:1 |
+| `accent-soft`    | `#EBF0F8`  | pressed/selected fills |
+| `danger` / `warn` / `ok` | `#B42318` / `#8A5A00` / `#2F7D4F` | sandbox status |
+| Fonts            | Inter (body) · Source Serif 4 (headings) · JetBrains Mono (dates, numbers) | via `next/font` |
+| Radius           | 10px / 6px | |
+| Mobile breakpoint| ≤ 768px (`md` starts at 769px) | |
+
+Sandbox canvas colors live in `--cbf-*` CSS variables in `globals.css` and are read
+at runtime, so restyling the map needs no code changes. Animations are subtle
+(10px reveal, link underline) and switch off under `prefers-reduced-motion`.
 
 ## Getting started
 
@@ -139,10 +163,8 @@ These reflect the state of the **live source site** and are reproduced faithfull
   drop the real files into `public/assets/images/` to fill them in.
 - **Available images** (`greengro.jpg`, `hack.jpg`, `design2_punks.jpg`,
   `gearmasters.webp`) were downloaded from the live site and included as-is.
-- **No navigation / extra routes.** The original is a single page with no nav menu,
-  no `robots.txt`, `sitemap.xml`, or `404.html`. The original `<head>` had no meta
-  description; this recreation adds sensible SEO metadata (title, description, Open
-  Graph, Twitter) derived from the hero copy as an enhancement.
+- **Content TODOs.** `callout` (Home banner, `enabled: false`) and `contact.openTo`
+  in `content.ts` are empty placeholders until their text is decided.
 - **Text-only card quirk preserved.** The "Wrestling Accomplishments" card has no media,
   so it occupies only the narrow media column in the original grid — reproduced as-is.
 

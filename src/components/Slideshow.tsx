@@ -26,7 +26,7 @@ export default function Slideshow({
   const go = (delta: number) => setIndex((i) => (i + delta + count) % count);
 
   const containerClass = feature
-    ? 'relative flex items-center justify-center rounded-sm bg-black/30'
+    ? 'relative flex items-center justify-center rounded-sm bg-surface'
     : 'relative';
 
   const imgClass = (active: boolean) =>
@@ -52,7 +52,7 @@ export default function Slideshow({
         type="button"
         aria-label="Previous image"
         onClick={() => go(-1)}
-        className="absolute left-1.5 top-1/2 -translate-y-1/2 cursor-pointer border-none bg-[rgba(15,17,21,0.7)] px-2.5 py-1.5 text-lg text-white"
+        className="absolute left-2 top-1/2 -translate-y-1/2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-paper/90 text-lg leading-none text-text-primary shadow-sm transition-colors duration-fast hover:text-accent"
       >
         ‹
       </button>
@@ -60,13 +60,13 @@ export default function Slideshow({
         type="button"
         aria-label="Next image"
         onClick={() => go(1)}
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer border-none bg-[rgba(15,17,21,0.7)] px-2.5 py-1.5 text-lg text-white"
+        className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-paper/90 text-lg leading-none text-text-primary shadow-sm transition-colors duration-fast hover:text-accent"
       >
         ›
       </button>
 
       {feature && (
-        <span className="absolute bottom-2 right-2 rounded bg-[rgba(15,17,21,0.7)] px-2 py-0.5 text-xs text-white">
+        <span className="absolute bottom-2 right-2 rounded-full bg-paper/90 px-2 py-0.5 font-mono text-xs text-text-secondary">
           {index + 1} / {count}
         </span>
       )}

@@ -1,14 +1,31 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, JetBrains_Mono, Source_Serif_4 } from 'next/font/google';
 import './globals.css';
 import { asset } from '@/lib/asset';
 import { hero } from '@/data/content';
+import SiteNav from '@/components/SiteNav';
+import Footer from '@/components/Footer';
 
-// Original loaded Inter 400/500/600/700 from Google Fonts.
+// Body text.
 const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-inter',
+  display: 'swap',
+});
+// Headings: a text serif gives the academic-homepage tone without going
+// ornamental, and pairs well with Inter at body sizes.
+const serif = Source_Serif_4({
+  subsets: ['latin'],
+  weight: ['400', '600'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+// Dates, small labels and numeric readouts.
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
@@ -57,7 +74,23 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.variable}>{children}</body>
+      <body className={`${inter.variable} ${serif.variable} ${mono.variable}`}>
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-sm bg-paper px-3 py-2 text-sm text-accent shadow-card focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        >
+          Skip to content
+        </a>
+        <div className="mx-auto flex max-w-[1180px] flex-col md:flex-row md:px-10">
+          <SiteNav />
+          {/* min-w-0 lets wide children (video, canvas) shrink instead of
+              forcing horizontal scroll. */}
+          <div className="min-w-0 flex-1 px-5 pb-12 pt-8 md:border-l md:border-border md:pb-16 md:pl-14 md:pr-0 md:pt-16">
+            <main id="main">{children}</main>
+            <Footer />
+          </div>
+        </div>
+      </body>
     </html>
   );
 }

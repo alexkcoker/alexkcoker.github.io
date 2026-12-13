@@ -107,16 +107,12 @@ export interface Section {
   /** Optional lead paragraph shown under the heading, above the cards. */
   intro?: string;
   cards: CardItem[];
-  /**
-   * Teaser pointing at a separate page instead of (or after) the cards. The
-   * titles are derived from the target page's own data, never retyped, so the
-   * home page can list what lives elsewhere without duplicating content.
-   */
-  more?: { href: string; label: string; titles?: string[] };
 }
 
 export const hero = {
   name: 'Alex Coker',
+  /** One-line title under the name in the sidebar. */
+  title: 'ME undergrad · Safe learning-based control',
   // Short positioning line under the name. Also used verbatim as the site's
   // meta/OG/Twitter description (see layout.tsx) so the two can't drift out of
   // sync. Deliberately kept free of the biographical detail in `about.bio`
@@ -142,9 +138,33 @@ export const contact = {
   linkedin: 'https://linkedin.com/in/alexkcoker',
   // TODO(alex): add an ORCID iD here once you have one.
   cvPath: 'assets/cv/alex-coker-cv.pdf',
+  /**
+   * One line on /contact about what you're open to (PhD positions,
+   * internships, collaborations...). Left empty, so the line isn't shown.
+   * TODO(alex): fill this in; it isn't something to guess.
+   */
+  openTo: '',
 };
 
-/** Short, dated highlights for the About area. Newest first. */
+/**
+ * Highlighted box on the home page, under the bio.
+ * TODO(alex): decide what this says (e.g. whether you're seeking PhD
+ * positions or internships, and for when), then set `enabled: true`.
+ * It stays off until then so the site never announces plans you haven't made.
+ */
+export const callout: {
+  enabled: boolean;
+  text: string;
+  button?: { label: string; href: string };
+} = {
+  enabled: false,
+  text: '',
+};
+
+/**
+ * Short, dated highlights for the home page's news list. Newest first; the
+ * home page shows the first 5 and folds the rest behind "See all updates".
+ */
 export const updates: {
   date: string;
   text: string;
@@ -157,7 +177,7 @@ export const updates: {
   {
     date: 'Oct. 2026',
     text: 'Submitted my first paper, Exact-Safe MPPI, to ACC 2027 (with Prof. Leilei Cui).',
-    inlineLink: { text: 'Exact-Safe MPPI', href: '#publications' },
+    inlineLink: { text: 'Exact-Safe MPPI', href: '/publications/' },
   },
   {
     date: 'Sept. 2026',
@@ -182,10 +202,7 @@ export const updates: {
   // port) once you can confirm when they happened.
 ];
 
-/**
- * Copy for the interactive CBF sandbox (src/components/CbfSandbox.tsx), which
- * sits between About and Publications on the home page.
- */
+/** Copy for the interactive CBF sandbox (src/components/CbfSandbox.tsx) on the home page. */
 export const playground = {
   id: 'playground',
   heading: 'Try it: CBF Safety Filter',
@@ -196,16 +213,56 @@ export const playground = {
   /** Caption under the composition toggle in the Advanced panel. */
   compositionCaption:
     'Soft-min smooths the barriers together but underestimates the true minimum by up to ln(2)/κ when two of them tie, as on the two walls of a gap. On the Narrow gap course that is enough to shut the gap at the default κ. This is the effect studied in my Exact-Safe MPPI paper.',
+  /** Under the Safety toggle. Checked in sim: PD + penalty clips obstacles; MPPI + penalty didn't, even at v_max 3.5 on tight courses. */
+  safetyCaption:
+    'A well-tuned penalty often works (with MPPI it usually does here); a CBF guarantees safety at any speed and on any course. Go-to-goal with a penalty is where it visibly clips.',
+  /** Under the Nominal controller toggle. */
+  nominalCaption:
+    'With the CBF on, MPPI is filtered twice: every sampled rollout runs through the filter while planning, and the chosen command is filtered again before it is applied.',
 };
 
-/**
- * Independent projects outside the lab. These render in full on /projects
- * (src/app/projects/page.tsx); the home page shows only a teaser built from
- * this same object, so each card is defined exactly once.
- */
+export interface Publication {
+  title: string;
+  /** In order. `self: true` bolds that author. */
+  authors: { name: string; self?: boolean }[];
+  /**
+   * Venue and review status. Word this so it can never read as accepted
+   * while a paper is still under review.
+   */
+  venue: string;
+  /** Year used for grouping on /publications (and in the BibTeX entry). */
+  year: number;
+  abstract: string;
+  /** arXiv identifier, e.g. "2610.07369". Drives the @misc BibTeX entry. */
+  arxiv?: string;
+  links: { label: string; href: string }[];
+  /** Poster thumbnail (and optional PDF). None exists yet, so it's unset. */
+  poster?: { image: string; alt: string; pdf?: string };
+}
+
+/** /publications, newest first. */
+export const publications: Publication[] = [
+  {
+    title: 'Exact-Safe MPPI: Safety-Aware Sampling with Nonsmooth Control Barrier Functions',
+    authors: [{ name: 'Alexander Coker', self: true }, { name: 'Leilei Cui' }],
+    venue: 'Submitted to the 2027 American Control Conference (ACC) · under review',
+    // The preprint was posted to arXiv on 2026-10-05; the ACC submission
+    // itself remains under review.
+    year: 2026,
+    abstract:
+      'MPPI plans by sampling many candidate trajectories, but nothing in it enforces safety. The usual way to combine several control barrier functions — blending them into one smooth “soft minimum” — quietly shrinks the set of states the planner is allowed to use, and can close off a gap the robot could legitimately fit through; sampling more trajectories never recovers it. This work composes the barriers using their exact minimum instead, enforcing every nearly-active safety constraint together in a small optimization solved during both planning and execution, and confirms in simulation the predicted ln 2 threshold below which the smoothed approach fails to find the gap.',
+    arxiv: '2610.07369',
+    links: [
+      { label: 'arXiv:2610.07369', href: 'https://arxiv.org/abs/2610.07369' },
+      { label: 'Videos', href: 'https://github.com/lc-lab25/Exact-Safe-MPPI' },
+    ],
+  },
+];
+
+/** /projects: independent projects outside the lab. */
 export const otherProjects: Section = {
-  id: 'other-projects',
-  heading: 'Other Projects',
+  id: 'projects',
+  heading: 'Projects',
   intro:
     'Independent projects outside the lab, spanning reinforcement learning, spacecraft attitude control, and from-scratch hardware control.',
   cards: [
@@ -270,231 +327,194 @@ export const otherProjects: Section = {
   ],
 };
 
-export const sections: Section[] = [
-  {
-    id: 'publications',
-    heading: 'Publications',
-    cards: [
-      {
-        title:
-          'Exact-Safe MPPI: Safety-Aware Sampling with Nonsmooth Control Barrier Functions',
-        authors: [
-          { name: 'Alexander Coker', self: true },
-          { name: 'Leilei Cui' },
-        ],
-        venue:
-          'Submitted to the 2027 American Control Conference (ACC) · under review',
-        body: 'MPPI plans by sampling many candidate trajectories, but nothing in it enforces safety. The usual way to combine several control barrier functions — blending them into one smooth “soft minimum” — quietly shrinks the set of states the planner is allowed to use, and can close off a gap the robot could legitimately fit through; sampling more trajectories never recovers it. This work composes the barriers using their exact minimum instead, enforcing every nearly-active safety constraint together in a small optimization solved during both planning and execution, and confirms in simulation the predicted ln 2 threshold below which the smoothed approach fails to find the gap.',
-        // The preprint is public on arXiv (posted 2026-10-05); the ACC
-        // submission itself remains under review.
-        links: [
-          {
-            label: 'arXiv:2610.07369',
-            href: 'https://arxiv.org/abs/2610.07369',
-          },
-          {
-            label: 'Videos',
-            href: 'https://github.com/lc-lab25/Exact-Safe-MPPI',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'research',
-    heading: 'Research',
-    // No intro paragraph here: it restated the lab/advisor line from the bio
-    // above and then summarised the three cards that follow it.
-    cards: [
-      {
-        title: 'Porting Agile But Safe to the Unitree Go2',
-        body: 'Working to recreate Agile But Safe (ABS) — a framework that pairs a high-speed agile locomotion policy with a learned reach-avoid safety value network and a recovery policy, letting a legged robot navigate cluttered environments at speed without colliding with obstacles. The original codebase targets the Unitree Go1 and has no existing Go2 port, so this project is building one from scratch. Current progress: training the base position-tracking locomotion policy on the Go2’s model in simulation over rough, obstacle-scattered terrain — the foundation the agile and safety policies still need to be trained on top of.',
-        featured: true,
-        repoUrl: 'https://agile-but-safe.github.io/',
-        repoLabel: 'View original ABS project',
-        media: {
-          type: 'single-video',
-          video: {
-            src: 'assets/videos/go2_pos_rough.mp4',
-            poster: 'assets/images/go2_pos_rough_poster.jpg',
-          },
-          caption: 'Early, rough-terrain training of the Go2 locomotion policy — still a work in progress.',
+/** /research: lab work. */
+export const research: Section = {
+  id: 'research',
+  heading: 'Research',
+  // No intro paragraph here: it restated the lab/advisor line from the bio
+  // above and then summarised the three cards that follow it.
+  cards: [
+    {
+      title: 'Porting Agile But Safe to the Unitree Go2',
+      body: 'Working to recreate Agile But Safe (ABS) — a framework that pairs a high-speed agile locomotion policy with a learned reach-avoid safety value network and a recovery policy, letting a legged robot navigate cluttered environments at speed without colliding with obstacles. The original codebase targets the Unitree Go1 and has no existing Go2 port, so this project is building one from scratch. Current progress: training the base position-tracking locomotion policy on the Go2’s model in simulation over rough, obstacle-scattered terrain — the foundation the agile and safety policies still need to be trained on top of.',
+      featured: true,
+      repoUrl: 'https://agile-but-safe.github.io/',
+      repoLabel: 'View original ABS project',
+      media: {
+        type: 'single-video',
+        video: {
+          src: 'assets/videos/go2_pos_rough.mp4',
+          poster: 'assets/images/go2_pos_rough_poster.jpg',
         },
+        caption: 'Early, rough-terrain training of the Go2 locomotion policy — still a work in progress.',
       },
-      {
-        title: 'Control Barrier Function Safety Filter on the Unitree Go2',
-        dateRange: 'Oct. 2025 – Present',
-        body: 'Recreated Ames-style Control Barrier Functions as a safety filter wrapping the Go2’s reinforcement-learning locomotion policy: the CBF minimally edits the velocity command so the robot’s body cannot enter a keep-out zone, while the learned policy handles low-level tracking.',
-        featured: true,
-        repoUrl: 'https://github.com/alexkcoker/go2-cbf',
-        media: {
-          type: 'segments',
-          segments: [
-            {
-              heading: 'In Simulation',
-              body: 'Prototyped the filter as a closed-form, single-integrator CBF, then closed the loop in MuJoCo with a trained locomotion policy. With the filter active the robot skirts the keep-out zone — the barrier h(t) stays non-negative and the base remains upright — whereas with it disabled the policy walks straight in.',
-              video: {
-                src: 'assets/videos/cbf_sim_sidebyside.mp4',
-                poster: 'assets/images/cbf_sim_poster.png',
-                caption:
-                  'MuJoCo: CBF off enters the keep-out zone, CBF on stops at the boundary',
-              },
-              image: {
-                src: 'assets/images/cbf_phase2.png',
-                alt: 'Closed-loop CBF in MuJoCo: top-down path skirting the keep-out, barrier h(t) staying non-negative, velocity command, and base height.',
-                caption:
-                  'Top-down path (CBF on), barrier h(t) ≥ 0, and stability plots',
-              },
-            },
-            {
-              heading: 'On the Real Robot & Digital Twin',
-              body: 'Ported the closed-form filter to a real-time C++ safety filter wired into the on-robot deployer (Unitree SDK2 + LibTorch on a Jetson Orin) and verified it against the Python reference. Running on the physical Go2, a live MuJoCo digital twin mirrors the robot from its onboard state, so the real run and its simulated counterpart can be played back side by side.',
-              synced: {
-                left: {
-                  label: 'Real Go2',
-                  src: 'assets/videos/cbf_real.mp4',
-                  poster: 'assets/images/cbf_real_poster.jpg',
-                },
-                right: {
-                  label: 'Simulation',
-                  src: 'assets/videos/cbf_sim_success.mp4',
-                  poster: 'assets/images/cbf_sim_success_poster.jpg',
-                },
-                caption: 'Press play — real and simulation run side by side.',
-              },
-            },
-            {
-              heading: 'Update: Adapted to LiDAR',
-              body: 'The real-robot deployment above detected the keep-out zone using the Go2’s onboard camera. This was later replicated on the same safety-filter pipeline but with perception swapped from camera to the robot’s LiDAR — adapting the zone-detection front end to work off point-cloud data while keeping the same CBF filter logic downstream.',
-              video: {
-                src: 'assets/videos/cbf_lidar_real.mp4',
-                poster: 'assets/images/cbf_lidar_real_poster.jpg',
-                caption: 'CBF safety filter on the real Go2, driven by LiDAR-based keep-out zone detection.',
-                aspect: 'aspect-[720/640]',
-              },
-            },
-          ],
-        },
-      },
-      {
-        title: 'MPPI–CBF Integration for Safe Quadruped Navigation',
-        dateRange: 'Oct. 2025 – Present',
-        body: 'Integrated Model Predictive Path Integral (MPPI) control with Control Barrier Functions (CBF) to enable safe, autonomous point-to-point navigation on a Unitree Go2 quadruped. The sampling-based MPPI planner generates obstacle-avoiding trajectories while a CBF safety filter enforces formal keep-out guarantees around obstacles. Validated across cluttered, maze, and gauntlet courses in simulation — where plain MPPI entered keep-out zones, the CBF-filtered controller held positive clearance. This work is currently simulation-only; transferring the approach to hardware is ongoing. It led to a paper submitted to ACC 2027.',
-        bodyLink: {
-          text: 'a paper submitted to ACC 2027',
-          href: '#publications',
-        },
-        featured: true,
-        repoUrl: 'https://github.com/alexkcoker/go2-mppi-cbf',
-        media: {
-          type: 'showcase',
-          video: {
-            src: 'assets/videos/cbfmppi_sidebyside.mp4',
-            poster: 'assets/images/mppi_cbf_compare.png',
-          },
-          videoCaption: 'Side-by-side: plain MPPI vs MPPI-CBF (sim)',
-          imagesCaption: 'MPPI-CBF results across obstacle courses',
-          images: [
-            {
-              src: 'assets/images/mppi_cbf_single.png',
-              alt: 'MPPI-CBF top-down path around a single obstacle with barrier h(t), speed command, and base-height plots.',
-            },
-            {
-              src: 'assets/images/mppi_cbf_clutter.png',
-              alt: 'MPPI-CBF navigating a cluttered field of obstacles from start to goal.',
-            },
-            {
-              src: 'assets/images/mppi_cbf_maze.png',
-              alt: 'MPPI-CBF path through a maze-like course with enforced keep-out margins.',
-            },
-            {
-              src: 'assets/images/mppi_cbf_gauntlet.png',
-              alt: 'MPPI-CBF traversing a gauntlet of staggered obstacles while maintaining clearance.',
-            },
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: 'projects',
-    heading: 'Projects',
-    intro: otherProjects.intro,
-    // The project cards themselves live on /projects (see `otherProjects`
-    // above); the home page keeps only this short teaser so the research and
-    // the paper stay the focus.
-    cards: [],
-    more: {
-      href: '/projects/',
-      label: 'More projects',
-      titles: otherProjects.cards.flatMap((c) => (c.title ? [c.title] : [])),
     },
-  },
-  {
-    id: 'awards',
-    heading: 'Awards & Accomplishments',
-    cards: [
-      {
-        title: 'UNM Pitch Contest — Arid Sustainability Award',
-        body: 'Pitched a technology commercialization concept for sustainability in arid environments to a judging panel, and won the Arid Sustainability Award. The result turned as much on the delivery as on the idea: framing a technical concept for an audience that did not share my background, making the case for its feasibility and real-world impact in the time allowed, and defending it under questioning.',
-        media: {
-          type: 'image',
-          src: 'assets/images/greengro.jpg',
-          alt: 'UNM Pitch Contest — Arid Sustainability Award',
-        },
-      },
-      {
-        title: 'Lobo Hackathon — Second Place',
-        body: 'Took second place presenting a technical, market-driven solution to judges under hackathon time pressure. Placing came down to communicating the engineering clearly and persuasively — explaining what we had built, why the approach worked, and who it was for, to an audience encountering the problem for the first time.',
-        media: {
-          type: 'image',
-          src: 'assets/images/hack.jpg',
-          alt: 'Lobo Hackathon — Second Place',
-        },
-      },
-      {
-        title: 'Sandia Thunderbird Intern Award',
-        dateRange: 'Aug. 2026',
-        body: 'Received Sandia National Laboratories’ Intern Thunderbird Award (Courageous) from the Student Intern Programs, recognizing initiative and excellence shown during the internship.',
-        media: {
-          type: 'slideshow',
-          images: [
-            {
-              src: 'assets/images/sandia_thunderbird_group.jpg',
-              alt: 'Alex Coker holding an Intern Thunderbird Award: Courageous certificate alongside fellow Sandia National Laboratories interns.',
+    {
+      title: 'Control Barrier Function Safety Filter on the Unitree Go2',
+      dateRange: 'Oct. 2025 – Present',
+      body: 'Recreated Ames-style Control Barrier Functions as a safety filter wrapping the Go2’s reinforcement-learning locomotion policy: the CBF minimally edits the velocity command so the robot’s body cannot enter a keep-out zone, while the learned policy handles low-level tracking.',
+      featured: true,
+      repoUrl: 'https://github.com/alexkcoker/go2-cbf',
+      media: {
+        type: 'segments',
+        segments: [
+          {
+            heading: 'In Simulation',
+            body: 'Prototyped the filter as a closed-form, single-integrator CBF, then closed the loop in MuJoCo with a trained locomotion policy. With the filter active the robot skirts the keep-out zone — the barrier h(t) stays non-negative and the base remains upright — whereas with it disabled the policy walks straight in.',
+            video: {
+              src: 'assets/videos/cbf_sim_sidebyside.mp4',
+              poster: 'assets/images/cbf_sim_poster.png',
+              caption:
+                'MuJoCo: CBF off enters the keep-out zone, CBF on stops at the boundary',
             },
-            {
-              src: 'assets/images/sandia_thunderbird_cert_coins.jpg',
-              alt: 'Close-up of the Intern Thunderbird Award: Courageous certificate, above both sides of the award challenge coin.',
+            image: {
+              src: 'assets/images/cbf_phase2.png',
+              alt: 'Closed-loop CBF in MuJoCo: top-down path skirting the keep-out, barrier h(t) staying non-negative, velocity command, and base height.',
+              caption:
+                'Top-down path (CBF on), barrier h(t) ≥ 0, and stability plots',
             },
-          ],
+          },
+          {
+            heading: 'On the Real Robot & Digital Twin',
+            body: 'Ported the closed-form filter to a real-time C++ safety filter wired into the on-robot deployer (Unitree SDK2 + LibTorch on a Jetson Orin) and verified it against the Python reference. Running on the physical Go2, a live MuJoCo digital twin mirrors the robot from its onboard state, so the real run and its simulated counterpart can be played back side by side.',
+            synced: {
+              left: {
+                label: 'Real Go2',
+                src: 'assets/videos/cbf_real.mp4',
+                poster: 'assets/images/cbf_real_poster.jpg',
+              },
+              right: {
+                label: 'Simulation',
+                src: 'assets/videos/cbf_sim_success.mp4',
+                poster: 'assets/images/cbf_sim_success_poster.jpg',
+              },
+              caption: 'Press play — real and simulation run side by side.',
+            },
+          },
+          {
+            heading: 'Update: Adapted to LiDAR',
+            body: 'The real-robot deployment above detected the keep-out zone using the Go2’s onboard camera. This was later replicated on the same safety-filter pipeline but with perception swapped from camera to the robot’s LiDAR — adapting the zone-detection front end to work off point-cloud data while keeping the same CBF filter logic downstream.',
+            video: {
+              src: 'assets/videos/cbf_lidar_real.mp4',
+              poster: 'assets/images/cbf_lidar_real_poster.jpg',
+              caption: 'CBF safety filter on the real Go2, driven by LiDAR-based keep-out zone detection.',
+              aspect: 'aspect-[720/640]',
+            },
+          },
+        ],
+      },
+    },
+    {
+      title: 'MPPI–CBF Integration for Safe Quadruped Navigation',
+      dateRange: 'Oct. 2025 – Present',
+      body: 'Integrated Model Predictive Path Integral (MPPI) control with Control Barrier Functions (CBF) to enable safe, autonomous point-to-point navigation on a Unitree Go2 quadruped. The sampling-based MPPI planner generates obstacle-avoiding trajectories while a CBF safety filter enforces formal keep-out guarantees around obstacles. Validated across cluttered, maze, and gauntlet courses in simulation — where plain MPPI entered keep-out zones, the CBF-filtered controller held positive clearance. This work is currently simulation-only; transferring the approach to hardware is ongoing. It led to a paper submitted to ACC 2027.',
+      bodyLink: {
+        text: 'a paper submitted to ACC 2027',
+        href: '/publications/',
+      },
+      featured: true,
+      repoUrl: 'https://github.com/alexkcoker/go2-mppi-cbf',
+      media: {
+        type: 'showcase',
+        video: {
+          src: 'assets/videos/cbfmppi_sidebyside.mp4',
+          poster: 'assets/images/mppi_cbf_compare.png',
         },
+        videoCaption: 'Side-by-side: plain MPPI vs MPPI-CBF (sim)',
+        imagesCaption: 'MPPI-CBF results across obstacle courses',
+        images: [
+          {
+            src: 'assets/images/mppi_cbf_single.png',
+            alt: 'MPPI-CBF top-down path around a single obstacle with barrier h(t), speed command, and base-height plots.',
+          },
+          {
+            src: 'assets/images/mppi_cbf_clutter.png',
+            alt: 'MPPI-CBF navigating a cluttered field of obstacles from start to goal.',
+          },
+          {
+            src: 'assets/images/mppi_cbf_maze.png',
+            alt: 'MPPI-CBF path through a maze-like course with enforced keep-out margins.',
+          },
+          {
+            src: 'assets/images/mppi_cbf_gauntlet.png',
+            alt: 'MPPI-CBF traversing a gauntlet of staggered obstacles while maintaining clearance.',
+          },
+        ],
       },
-    ],
-  },
-  {
-    id: 'outreach',
-    heading: 'Outreach',
-    cards: [
-      {
-        title: 'Youth Outreach in the Robotics Lab',
-        // Not yet run — the "Planned" stamp and the future tense below keep it
-        // from reading as something already happening.
-        // TODO(alex): once the first visit happens, switch this to present
-        // tense, give it a real date, and add a photo (see the `media` field
-        // on the card below).
-        dateRange: 'Planned',
-        body: 'Planning a program to bring high-school-age students into the Learning and Control Lab. Each visit will pair a tour of the lab with a short lecture on what we work on and why it matters, live demonstrations of the robots, and hands-on activities where the students interact with the hardware themselves — the aim being to make robotics research feel concrete and reachable rather than abstract.',
+    },
+  ],
+};
+
+/**
+ * /awards. Rendered as a compact timeline (AwardsTimeline), keeping any
+ * slideshow media.
+ */
+export const awards: Section = {
+  id: 'awards',
+  heading: 'Awards & Accomplishments',
+  cards: [
+    {
+      title: 'UNM Pitch Contest — Arid Sustainability Award',
+      body: 'Pitched a technology commercialization concept for sustainability in arid environments to a judging panel, and won the Arid Sustainability Award. The result turned as much on the delivery as on the idea: framing a technical concept for an audience that did not share my background, making the case for its feasibility and real-world impact in the time allowed, and defending it under questioning.',
+      media: {
+        type: 'image',
+        src: 'assets/images/greengro.jpg',
+        alt: 'UNM Pitch Contest — Arid Sustainability Award',
       },
-      {
-        title: 'GearMasters Volunteering',
-        body: 'Volunteered with GearMasters to support hands-on STEM education, mentoring students and assisting with engineering-focused activities.',
-        media: {
-          type: 'image',
-          src: 'assets/images/gearmasters.webp',
-          alt: 'GearMasters Volunteering',
-        },
+    },
+    {
+      title: 'Lobo Hackathon — Second Place',
+      body: 'Took second place presenting a technical, market-driven solution to judges under hackathon time pressure. Placing came down to communicating the engineering clearly and persuasively — explaining what we had built, why the approach worked, and who it was for, to an audience encountering the problem for the first time.',
+      media: {
+        type: 'image',
+        src: 'assets/images/hack.jpg',
+        alt: 'Lobo Hackathon — Second Place',
       },
-    ],
-  },
-];
+    },
+    {
+      title: 'Sandia Thunderbird Intern Award',
+      dateRange: 'Aug. 2026',
+      body: 'Received Sandia National Laboratories’ Intern Thunderbird Award (Courageous) from the Student Intern Programs, recognizing initiative and excellence shown during the internship.',
+      media: {
+        type: 'slideshow',
+        images: [
+          {
+            src: 'assets/images/sandia_thunderbird_group.jpg',
+            alt: 'Alex Coker holding an Intern Thunderbird Award: Courageous certificate alongside fellow Sandia National Laboratories interns.',
+          },
+          {
+            src: 'assets/images/sandia_thunderbird_cert_coins.jpg',
+            alt: 'Close-up of the Intern Thunderbird Award: Courageous certificate, above both sides of the award challenge coin.',
+          },
+        ],
+      },
+    },
+  ],
+};
+
+/** /outreach. */
+export const outreach: Section = {
+  id: 'outreach',
+  heading: 'Outreach',
+  cards: [
+    {
+      title: 'Youth Outreach in the Robotics Lab',
+      // Not yet run — the "Planned" stamp and the future tense below keep it
+      // from reading as something already happening.
+      // TODO(alex): once the first visit happens, switch this to present
+      // tense, give it a real date, and add a photo (see the `media` field
+      // on the card below).
+      dateRange: 'Planned',
+      body: 'Planning a program to bring high-school-age students into the Learning and Control Lab. Each visit will pair a tour of the lab with a short lecture on what we work on and why it matters, live demonstrations of the robots, and hands-on activities where the students interact with the hardware themselves — the aim being to make robotics research feel concrete and reachable rather than abstract.',
+    },
+    {
+      title: 'GearMasters Volunteering',
+      body: 'Volunteered with GearMasters to support hands-on STEM education, mentoring students and assisting with engineering-focused activities.',
+      media: {
+        type: 'image',
+        src: 'assets/images/gearmasters.webp',
+        alt: 'GearMasters Volunteering',
+      },
+    },
+  ],
+};

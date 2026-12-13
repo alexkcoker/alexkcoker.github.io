@@ -39,7 +39,7 @@ const STATUS_COLOR: Record<string, string> = {
 /** At-a-glance project metadata: role, status, stack — real structure, not a middle-dot string. */
 function MetaBlock({ meta }: { meta: NonNullable<CardItem['meta']> }) {
   return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-3 rounded border border-border bg-bg/40 px-4 py-3 text-sm">
+    <dl className="flex flex-wrap gap-x-8 gap-y-3 border-y border-border py-3 text-sm">
       {meta.role && (
         <div className="flex flex-col gap-0.5">
           <dt className="text-xs font-medium text-text-secondary">Role</dt>
@@ -132,7 +132,13 @@ function CardExtras({ item }: { item: CardItem }) {
  *
  * Text-only cards (no media) keep the same grid, matching the source markup.
  */
-export default function Card({ item }: { item: CardItem }) {
+export default function Card({
+  item,
+  titleAs: Title = 'h3',
+}: {
+  item: CardItem;
+  titleAs?: 'h2' | 'h3';
+}) {
   // Featured cards stack media full-width on top with content below; standard
   // cards use the original two-column (media + content) grid.
   // Tailwind's scanner needs each arbitrary-value class spelled out literally
@@ -151,18 +157,18 @@ export default function Card({ item }: { item: CardItem }) {
     : `grid grid-cols-1 gap-7 ${item.media ? mediaColsClass : ''}`;
 
   return (
-    <div
-      className={`group ${layout} rounded border border-border bg-surface p-7 transition-[transform,box-shadow,border-color] duration-fast ease hover:-translate-y-1 hover:border-accent hover:shadow-card`}
-    >
+    // No box: entries are separated by dividers in Section, so the card is
+    // just layout. `group` drives the subtle image zoom on hover.
+    <div className={`group ${layout}`}>
       {item.featured ? (
         /* Featured: title + overview on top, then the media (which may hold its
            own labeled sub-sections). */
         <>
           {item.dateRange && (
-            <p className="text-sm text-text-secondary">{item.dateRange}</p>
+            <p className="font-mono text-xs uppercase tracking-wide text-text-faint">{item.dateRange}</p>
           )}
           {item.title && (
-            <h3 className="text-[1.1rem] font-semibold">{item.title}</h3>
+            <Title className={`text-[1.4rem] ${item.dateRange ? '-mt-4' : ''}`}>{item.title}</Title>
           )}
           <PublicationHeader item={item} />
           {item.body && (
@@ -182,11 +188,9 @@ export default function Card({ item }: { item: CardItem }) {
         <>
           <div className={item.reverse ? 'md:order-1' : 'md:order-2'}>
             {item.dateRange && (
-              <p className="text-sm text-text-secondary">{item.dateRange}</p>
+              <p className="font-mono text-xs uppercase tracking-wide text-text-faint">{item.dateRange}</p>
             )}
-            {item.title && (
-              <h3 className="text-[1.1rem] font-semibold">{item.title}</h3>
-            )}
+            {item.title && <Title className="text-[1.25rem]">{item.title}</Title>}
             <PublicationHeader item={item} />
             {item.body && (
               <p className="mt-2 max-w-prose text-text-secondary">
